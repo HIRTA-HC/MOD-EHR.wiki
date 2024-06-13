@@ -94,7 +94,7 @@ The intended audience for this middleware product includes, but is not limited t
 
 The diagram below details the exchange of data between the MOD Platform TMS, EHR API (once available) and the EHR Middleware. Currently, the data flows that are shown coming from the EHR API are collected via a webform built into the EHR middleware product.
 
-![EHR](https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/61a8df6e-ffdf-43d9-a08e-8370def0adaf)
+![EHR System Diagram](https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/392e1e9a-84a0-42c8-b1ee-4b3a70ccbd5a)
 
 ### Data Access
 
@@ -121,11 +121,11 @@ For the MOD-EHR middleware, an administrator is required to generate their own p
 
 The diagrams below show the data management and storage flows in non-AWS (Flask) and AWS based environments.
 
-<img width="446" alt="EHR Flask environment" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/8cc150ec-48d0-4a0f-addb-cee881993b97">
+<img width="446" alt="EHR Flask Environment Diagram" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/f61d5a31-79e9-46b7-9ec3-7d5d32a54760">
 
 *Data management and storage flows using a non-AWS (Flask) environment*
 
-<img width="403" alt="EHR AWS environment" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/22da78f3-fd29-40da-8b70-f4bb70ed03e3">
+<img width="403" alt="EHR AWS Environment Diagram" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/a14739a2-7e83-4803-b4f4-6b8dfc9919d0">
 
 *Data management and storage flows in the AWS environment*
 <!-- ### Data Storage -->
@@ -134,21 +134,19 @@ The diagrams below show the data management and storage flows in non-AWS (Flask)
 
 ### User Interface
 
-
-<img width="692" alt="EHR Login Screen" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/a0badd1c-4c6c-4812-88ff-f5871bb73f6c">
+<img width="692" alt="EHR login screen" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/4c2624c0-19a3-4662-acfb-c5c9c01b7a18">
 
 *Login screen for EHR webpage. Login credentials will be available for HIRTA operations staff and healthcare staff*
 
-<img width="391" alt="Add appointment" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/901b25d3-711b-4715-a992-cf1fd720b3f3">
-
+<img width="391" alt="EHR Add appointment screen" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/bd2769ed-8cc2-47fe-b8f2-5028f9d586b0">
 
 *Form to input healthcare appointment information (mimicking EHR system appointment data)*
 
-<img width="905" alt="Ride not confirmed" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/0eee6d67-f671-4ca1-9b15-effe9a187c08">
+<img width="905" alt="EHR dashboard displaying ride not requested" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/6114cd4c-51a7-4127-a8eb-b87f16f69de1">
 
 *Appointment information appears on webpage indicating that there is no associated ride for the appointment*
 
-<img width="906" alt="Ride confirmed" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/ad637677-2ce4-420f-9ff0-08a1f9d6df2b">
+<img width="906" alt="EHR dashboard displaying ride confirmed" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/8cefe3eb-3600-480e-bf92-36f582176961">
 
 *Ride information is matched to appointment booking information, indicating patient has transportation to their appointment*
 
@@ -188,9 +186,9 @@ This specific deployment of the EHR Middleware product utilizes ViaAPI for the M
 
 ### Cloud Infrastructure
 
-The following tables describes the cloud-based environment and libraries required to deploy the EHR middleware product.
+The following tables describes the cloud-based (and local) environment and libraries required to deploy the EHR middleware product.
 
-<img width="398" alt="cloud-services" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/ecc081c2-8922-48eb-802c-48c2c763a238">
+<img width="398" alt="Table displaying cloud-based and local environment and libraries required for deployment " src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/1207955a-0e25-4f0c-aa79-953323712cf0">
 
 ### Software Environment
 
