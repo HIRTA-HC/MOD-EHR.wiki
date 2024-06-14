@@ -194,7 +194,7 @@ The following tables describes the cloud-based (and local) environment and libra
 
 #### Non-AWS installation
 
-1. Generate public/private keys as described under [Data Access](href="#data-access").
+1. Generate public/private keys as described under <a href="#data-access">Data Access</a>.
 2. Install required libraries:
    ```sh
    pip install Flask
