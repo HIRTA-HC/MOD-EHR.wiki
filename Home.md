@@ -156,22 +156,18 @@ The diagrams below show the data management and storage flows in non-AWS (Flask)
 <!-- USAGE EXAMPLES -->
 ## Tech Stack
 
-Non-AWS Deployment:
-* Execution Environment: Python 3.12 running Flask
-* Database: Configurable for any relational database that is supported by SQLAlchemy (SQLite, MySQL, Microsoft SQL Server, Oracle) with no specific database dependencies. As built: SQLite
-* Storage: Flask: Served from internal storage
-* Authentication: Flask-Oauth2 library using OAuth2
-* API Management: Flask
-* Domain/DNS: N/A
-
 AWS Deployment:
 
 * Execution Environment: AWS Lambda running Python 3.12
 * Database: AWS DynamoDB
 * Storage: AWS S3 with AWS CloudFront CDN
-* Authentication: AWS Cognito
+* Authentication and Management: AWS Cognito
+* Authentication and Authorization: AWS IDP
 * API Management: AWS API Gateway
 * Domain/DNS: AWS Route 53
+* Event Listener: AWS Eventbridge (used for matching rides and periodically updating ride status)
+* Isolated Virtual Networks: AWS VPC
+* SSL/TLS Certificates Management: AWS ACM
 
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -181,7 +177,7 @@ AWS Deployment:
 <!-- ROADMAP -->
 ## Deployment
 
-This specific deployment of the EHR Middleware product utilizes ViaAPI for the MOD Platform TMS endpoints and a custom webpage to mimick the EHR endpoint. The following deployment steps have been generalized to be applicable for use with any TMS and/or EHR provider.
+This specific deployment of the EHR Middleware product utilizes ViaAPI for the MOD Platform TMS endpoints and a custom webpage to mimic the EHR endpoint. The following deployment steps have been generalized to be applicable for use with any TMS and/or EHR provider.
 
 ### Cloud Infrastructure
 
