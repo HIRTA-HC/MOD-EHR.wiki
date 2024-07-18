@@ -12,9 +12,6 @@
 
   <p align="center">
     Documentation for Health Connector's MOD-EHR middleware product.
-    <br />
-    <a href="https://github.com/HIRTA-HC/MOD-EHR"><strong>Explore the docs »</strong></a>
-    <br />
   </p>
 </div>
 
