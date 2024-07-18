@@ -69,6 +69,8 @@ Health Connector is an innovative solution that will address various bottlenecks
 
 The MOD-EHR Middleware is an open-source middleware product that allows data from HIRTA's transportation management system (MOD Platform TMS, also referred to as the Via Operations Center (VOC)) and the EHR Software system to be stored, aggregated and displayed in a central location. The purpose of this middleware product is to allow both the transportation provider and healthcare staff to monitor, manage, and ensure all patients have access to transportation to and from medical appointments via a webpage. Currently, the middleware uses an API provided by Via, the MOD Vendor, to gather data from the MOD Platform TMS. A web-based form was developed as to allow users to input healthcare appointment information for travelers, imitating the data that will be collected from an EHR system once implemented by partner healthcare facilities.
 
+Further documentation on the design of this system and deployment will continue to be published on the [USDOT's ITS4US Publications webpage](https://its.dot.gov/its4us/htm/publications.htm) as development continues.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
