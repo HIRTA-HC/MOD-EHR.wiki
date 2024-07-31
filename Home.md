@@ -120,17 +120,12 @@ For the MOD-EHR middleware, an administrator is required to generate their own p
 3. For the MOD-EHR middleware, a user needs to sign a JSON Web Token (JWT) with the user's private key.
 
 ### Data Management & Storage
-![datapopulation](https://github.com/user-attachments/assets/d83521dd-e8f9-4bbe-8bfa-ca6fc42d9bf3)
 
 The diagrams below show the data management and storage flows in non-AWS (Flask) and AWS based environments.
 
-<img width="446" alt="EHR Flask Environment Diagram" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/f61d5a31-79e9-46b7-9ec3-7d5d32a54760">
-
-*Data management and storage flows using a non-AWS (Flask) environment*
-
-<img width="403" alt="EHR AWS Environment Diagram" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/a14739a2-7e83-4803-b4f4-6b8dfc9919d0">
-
+![datapopulation](https://github.com/user-attachments/assets/d83521dd-e8f9-4bbe-8bfa-ca6fc42d9bf3)
 *Data management and storage flows in the AWS environment*
+
 <!-- ### Data Storage -->
 
 <!-- ### User Interface -->
