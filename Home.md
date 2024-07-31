@@ -95,6 +95,9 @@ The diagram below details the exchange of data between the MOD Platform TMS, EHR
 
 ![EHR System Diagram](https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/392e1e9a-84a0-42c8-b1ee-4b3a70ccbd5a)
 
+### Web Application
+![application](https://github.com/user-attachments/assets/fbbc0b4d-71c5-4ea4-a192-02cee8f926fb)
+
 ### Data Access
 
 The middleware accesses rider and trip data through the MOD Platform TMS API and will access medical appointment data through the EHR API when available. Currently, medical appointment data is entered into the EHR webpage in a format that mimicks what will be expected through the EHR software. Steps to access these APIs and further documentation are described below.
@@ -117,6 +120,7 @@ For the MOD-EHR middleware, an administrator is required to generate their own p
 3. For the MOD-EHR middleware, a user needs to sign a JSON Web Token (JWT) with the user's private key.
 
 ### Data Management & Storage
+![datapopulation](https://github.com/user-attachments/assets/d83521dd-e8f9-4bbe-8bfa-ca6fc42d9bf3)
 
 The diagrams below show the data management and storage flows in non-AWS (Flask) and AWS based environments.
 
@@ -199,33 +203,6 @@ The following tables describes the cloud-based (and local) environment and libra
 
 <img width="398" alt="Table displaying cloud-based and local environment and libraries required for deployment " src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/1207955a-0e25-4f0c-aa79-953323712cf0">
 
-### Software Environment
-
-#### Non-AWS installation
-
-1. Generate public/private keys as described under <a href="#data-access">Data Access</a>.
-2. Install required libraries:
-   ```sh
-   pip install Flask
-   pip install Flask-OAuth
-   pip install SQLAlchemy
-   pip install Waitress
-   ```
-   * All of the sub dependencies for these libraries are also required. ‘Requirements_flask.txt’ provides an easy way for an installer to quickly install all required python libraries.
-3. The entry point for the Flask application is in the root directory in the filename flask_app.py. Flask should not be directly invoked; rather a production WSGI Web Server should be utilized. Waitress is listed as an option for a production WSGI Web Server. To run the program in Waitress, issue the following command at the root of the codebase:
-    ```sh
-    waitress-serve flask_app:app
-    ```
-4. Ensure cybersecurity measures are taken:
-* Proper storage of private keys to authenticate against various EHR using FHIR.
-* Protecting the python application execution using a reverse proxy such as Apache, Nginx, or IIS.
-* Protecting files against unauthorized writes from webserver users.
-* Not executing the web server as root or with any elevated permissions.
-5. Note: Python expects to read/write into one file: mod_db_v1.db. The middleware uses SQLite, which is performant for the purpose of this project and with a sizable participant size. Modifications could be made to the code to use an existing database. SQLAlchemy supports common databases such as:
-* Microsoft SQL Server
-* Oracle
-* Postgres
-
 #### AWS Installation
 
 1. Using the included AWS Cloud Development Kit (CDK) framework, please refer to [AWS CDK](https://aws.amazon.com/cdk/) for the latest instructions. These middleware products were built using the AWS CDK v2. The following resources are required to proceed with installation:
@@ -249,7 +226,7 @@ sh deploy.sh
 ```sh
 cdk deploy
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
+```
 
 
 
