@@ -192,13 +192,12 @@ AWS Deployment:
 
 This specific deployment of the EHR Middleware product utilizes ViaAPI for the MOD Platform TMS endpoints and a custom webpage to mimic the EHR endpoint. The following deployment steps have been generalized to be applicable for use with any TMS and/or EHR provider.
 
-### Cloud Infrastructure
+### AWS CDK Installation and Deployment Guide
 
-The following tables describes the cloud-based (and local) environment and libraries required to deploy the EHR middleware product.
+#### Prerequisites
 
-<img width="398" alt="Table displaying cloud-based and local environment and libraries required for deployment " src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/1207955a-0e25-4f0c-aa79-953323712cf0">
-
-#### AWS Installation
+- Ensure you have Node.js installed. You can download it from [Node.js](https://nodejs.org/).
+- Ensure you have AWS CLI installed and configured. You can download it from [AWS CLI](https://aws.amazon.com/cli/).
 
 1. Using the included AWS Cloud Development Kit (CDK) framework, please refer to [AWS CDK](https://aws.amazon.com/cdk/) for the latest instructions. These middleware products were built using the AWS CDK v2. The following resources are required to proceed with installation:
 * AWS Account
