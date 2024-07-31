@@ -154,6 +154,20 @@ The diagrams below show the data management and storage flows in non-AWS (Flask)
 
 
 <!-- USAGE EXAMPLES -->
+## System Architecture Components:
+
+| **Component**         | **Description**                                               |
+|-----------------------|---------------------------------------------------------------|
+| **Client Side**       | Static Web Application hosted in AWS S3 Bucket and served using AWS CloudFront (CDN) |
+| **Server Side**       | AWS Lambda with Python3.11 runtime and served using AWS API Gateway |
+| **Database**          | AWS DynamoDB                                                  |
+| **Authentication**    | AWS Cognito and AWS IDP                                       |
+| **Network**           | AWS VPC                                                       |
+| **Data Population**   | AWS EventBridge (used for matching rides and periodically updating ride status)
+| **SSL/TLS Certificates Management**   | AWS ACM  
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
 ## Tech Stack
 
 AWS Deployment:
@@ -219,10 +233,21 @@ The following tables describes the cloud-based (and local) environment and libra
 * AWS CDK CLI and authentication setup on the machine to execute to AWS CDK commands.
 2. Refer to AWS documentation for the latest information on how to setup your computer to interact with your AWS account.
 3. To build the AWS environment, navigate to your code directory and execute:
-    ```sh
-    cdk synth
-    cdk deploy app
-    ```
+##### Step 1: Install AWS CDK
+```sh
+npm install -g aws-cdk
+```
+##### Step 2: Change the directory to `mod_ehr` 
+```sh
+cd mod_ehr
+```
+##### Step 3: Run `deploy.sh` 
+```sh
+sh deploy.sh
+```
+##### Step 4: Run `cdk deploy` 
+```sh
+cdk deploy
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
