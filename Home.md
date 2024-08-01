@@ -33,8 +33,7 @@
       <a href="#product-design">Product Design</a>
       <ul>
         <li><a href="#data-access">Data Access</a></li>
-        <li><a href="#data-management">Data Management</a></li>
-        <li><a href="#data-storage">Data Storage</a></li>
+        <li><a href="#data-management-&-storage">Data Management</a></li>
         <li><a href="#user-interface">User Interface</a></li>
       </ul>
     </li>
