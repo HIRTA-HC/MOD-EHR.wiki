@@ -16,67 +16,19 @@
 </div>
 
 
-
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">Product Overview</a>
-      <ul>
-        <li><a href="#focus-of-the-product">Focus of the Product</a></li>
-        <li><a href="#dev-community">Dev Community</a></li>
-        <li><a href="#stakeholders">Project Stakeholders</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#product-design">Product Design</a>
-      <ul>
-        <li><a href="#data-access">Data Access</a></li>
-        <li><a href="#data-management-&-storage">Data Management</a></li>
-        <li><a href="#user-interface">User Interface</a></li>
-      </ul>
-    </li>
-    <li><a href="#tech-stack">Tech Stack</a></li>
-    <li><a href="#deployment">Deployment</a></li>
-      <ul>
-        <li><a href="#hardware">Hardware</a></li>
-        <li><a href="#cloud-infrastructure">Cloud Infrastructure</a></li>
-        <li><a href="#software-environment">Software Environment</a></li>
-      </ul>
-    <!-- <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li> -->
-    <li><a href="#reference-links">Reference Links</a></li>
-    <!-- <li><a href="#acknowledgments">Acknowledgments</a></li> -->
-  </ol>
-</details>
-
-
-
 <!-- ABOUT THE PROJECT -->
 ## Product Overview
 
 
 ### Focus of the Product
 
-The Heart of Iowa Regional Transit Agency (HIRTA) was awarded a Phase 2 agreement of the ITS4US Program for its proposed concept “Health Connector for the Most Vulnerable: An Inclusive Mobility Experience from Beginning to End” (Health Connector) by the United States Department of Transportation (USDOT). The goal of this project is to implement a scalable and replicable solution that enables inclusive access to non-emergency medical transportation for all underserved populations and their caregivers by resolving transportation access barriers with the use of advanced technologies
+The Heart of Iowa Regional Transit Agency (HIRTA) was awarded a Phase 2 and Phase 3 agreement of the ITS4US Program for its proposed concept “Health Connector: Bridging the Gap Between Healthcare and Transportation” (Health Connector) by the United States Department of Transportation (USDOT). The goal of this project is to implement a scalable and replicable solution that enables inclusive access to non-emergency medical transportation for all populations and their caregivers by resolving transportation access barriers with the use of advanced technologies
 
-Health Connector is an innovative solution that will address various bottlenecks associated with transportation access to healthcare for HIRTA communities. Some of these challenges are key reasons behind missed appointments or the unacceptable level of preventive or as-needed healthcare in the HIRTA service area. 
+Health Connector is an innovative solution that addresses various bottlenecks associated with transportation access to healthcare for HIRTA communities. Some of these challenges are key reasons behind missed appointments or the unacceptable level of preventive or as-needed healthcare in the HIRTA service area. 
 
-The MOD-EHR Middleware is an open-source middleware product that allows data from HIRTA's transportation management system (MOD Platform TMS, also referred to as the Via Operations Center (VOC)) and the EHR Software system to be stored, aggregated and displayed in a central location. The purpose of this middleware product is to allow both the transportation provider and healthcare staff to monitor, manage, and ensure all patients have access to transportation to and from medical appointments via a webpage. Currently, the middleware uses an API provided by Via, the MOD Vendor, to gather data from the MOD Platform TMS. A web-based form was developed as to allow users to input healthcare appointment information for travelers, imitating the data that will be collected from an EHR system once implemented by partner healthcare facilities.
+The MOD-EHR Middleware is an open-source middleware product that allows data from HIRTA's transportation management system (MOD Platform TMS, also referred to as the Via Operations Center (VOC)) and the EHR Software system to be stored, aggregated and displayed in a central location. The purpose of this middleware product is to allow both the transportation provider and healthcare staff to monitor, manage, and ensure all patients have access to transportation to and from medical appointments via a webpage. Currently, the middleware uses an API provided by Via, the MOD Vendor, to gather data from the MOD Platform TMS. The MOD-EHR middleware was developed to support multiple EHR tenants, with integrations tested for both Veradigm EHR and Epic EHR.
 
-Further documentation on the design of this system and deployment will continue to be published on the [USDOT's ITS4US Publications webpage](https://its.dot.gov/its4us/htm/publications.htm) as development continues.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-### Dev Community
-
-The following vendors were involved in the development of this product:
-
-* [Via](https://ridewithvia.com/): Provider of the transportation management software (MOD Platform TMS) used by HIRTA for booking and managing ride operations.
-* EHR provider (to be added), such as Epic EHR or Veradigm.
+Further documentation on the design of this system and deployment will continue to be published on the [USDOT's ITS4US Publications webpage](https://its.dot.gov/its4us/htm/publications.htm).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
