@@ -47,7 +47,7 @@ Each hospital is a tenant. A single shared deployment serves every tenant, but e
 Appointments reach the system three ways:
 - **Epic** — polled live from a hospital's Epic FHIR API on a schedule.
 - **Veradigm** — CSV files a hospital's Veradigm system drops onto an SFTP server.
-- **Manual entry** — typed in directly by hospital staff (Development environments only today — see the [Admin and Tenant Users Guide](documentation/Admin-and-Tenant-Users-Guide.md)).
+- **Manual entry** — typed in directly by hospital staff (Development environments only today — see the [Admin and Tenant Users Guide](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Admin-and-Tenant-Users-Guide.md)).
 
 Once an appointment exists, the system tries to match it to a ride the patient already has booked with **Via** (the transportation provider), or lets staff book one on the spot. Every appointment can have two independent legs — a ride *to* it and a ride *from* it — each matched and tracked separately.
 
