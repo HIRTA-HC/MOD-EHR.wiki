@@ -42,147 +42,71 @@ The intended audience for this middleware product includes, but is not limited t
 <!-- GETTING STARTED -->
 ## Product Design
 
-The diagram below details the exchange of data between the MOD Platform TMS, EHR API (once available) and the EHR Middleware. Currently, the data flows that are shown coming from the EHR API are collected via a webform built into the EHR middleware product.
+Each hospital is a tenant. A single shared deployment serves every tenant, but every record — patients, appointments, settings, logs — is tied to a `hospital_id` and strictly isolated at query time, so hospitals never see each other's data even though they share the same infrastructure. Each tenant also gets its own subdomain and branding.
 
-![EHR System Diagram](https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/392e1e9a-84a0-42c8-b1ee-4b3a70ccbd5a)
+Appointments reach the system three ways:
+- **Epic** — polled live from a hospital's Epic FHIR API on a schedule.
+- **Veradigm** — CSV files a hospital's Veradigm system drops onto an SFTP server.
+- **Manual entry** — typed in directly by hospital staff (Development environments only today — see the [Admin and Tenant Users Guide](documentation/Admin-and-Tenant-Users-Guide.md)).
 
-### Web Application
-![application](https://github.com/user-attachments/assets/fbbc0b4d-71c5-4ea4-a192-02cee8f926fb)
+Once an appointment exists, the system tries to match it to a ride the patient already has booked with **Via** (the transportation provider), or lets staff book one on the spot. Every appointment can have two independent legs — a ride *to* it and a ride *from* it — each matched and tracked separately.
 
-### Data Access
+## Key Features
 
-The middleware accesses rider and trip data through the MOD Platform TMS API and will access medical appointment data through the EHR API when available. Currently, medical appointment data is entered into the EHR webpage in a format that mimicks what will be expected through the EHR software. Steps to access these APIs and further documentation are described below.
+- **Multi-Tenant Data Isolation** — every table is partitioned by `hospital_id`, and a shared authorization layer (`auth.py`'s tenant-isolation decorator) checks every API request's Cognito token against the tenant it's trying to touch, rejecting cross-tenant access.
+- **Role-Based Access** — three roles, all enforced via Cognito groups: **User Management Admin** (manages users for a hospital, or for the whole platform if their hospital is the reserved `admin` tenant), **Booking Admin** (day-to-day ride/appointment coordination), and **View Only** (read-only).
+- **Appointment & Ride Coordination** — the core of the app: appointments, patient-to-Via-rider linking, and automatic ride matching against a configurable time window and location proximity, with a two-leg (to/from) structure per appointment.
+- **Tenant-Specific Branding** — each hospital gets its own subdomain and a per-tenant logo/config, served from the same underlying application.
+- **Automated Data Ingestion** — live polling for Epic tenants, event-driven CSV processing for Veradigm tenants, both landing in the same DynamoDB tables.
+- **Centralized Administration** — a separate admin portal for onboarding hospitals, provisioning credentials, and managing users across every tenant.
 
-#### Via
+## Target Users
 
-The [ViaAPI](https://developer.ridewithvia.com/) is used to book and manage rides (the TMS) received via the middleware and originally from Lyft. The process for gaining access to this API includes:
+- **Hospital Staff** (Booking Admin / View Only) — the primary end users. They work entirely inside their hospital's own subdomain, coordinating rides for their patients' appointments.
+- **Platform Admins** (User Management Admin at the `admin` tenant) — onboard new hospitals, provision Epic/Veradigm/Via credentials, and manage users across every tenant from the admin portal.
 
-1. Open a ticket with Via support for credentials for authentication for OAuth2, access to the Via Operations Center (VOC) and Via's Postman collection of the ViaAPI endpoints
-2. Authenticate using OAuth2 with ViaAPI.
-3. Provide secure URL for webhooks to receive status change updates and set up a listener port for the URL.
-4. Get access to the VOC for testing API calls and status updates.
+## System Architecture
 
-#### EHR
+The application is fully serverless, built on AWS and deployed with the CDK.
 
-For the MOD-EHR middleware, an administrator is required to generate their own public/private key and share the public key in its application management portal.
+- **Frontend** — a single-page app hosted on S3 and served through CloudFront, which also routes wildcard tenant subdomains and proxies `/api/*` requests to the backend.
+- **Auth** — a single Amazon Cognito User Pool for every tenant. A custom `custom:hospital_id` claim on each user's token is what tenant isolation is actually built on — not separate user pools per hospital.
+- **API Layer** — API Gateway, secured with a Cognito authorizer on (almost) every route, in front of one Lambda function per resource.
+- **Backend Compute** — AWS Lambda for every piece of business logic: CRUD APIs, ride booking, Epic polling, Veradigm CSV processing, and the SFTP identity provider.
+- **Database** — Amazon DynamoDB: five tables (Hospitals, Appointments, Patients, Settings, SFTP Logs), all partitioned by `hospital_id` (Hospitals is partitioned by its own `id`). See [EHR-Database-Architecture.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/EHR-Database-Architecture.md).
+- **Integrations**:
+  - **Epic** — SMART on FHIR backend service auth (per-hospital JWKS), polled on a schedule. See [EPIC-Integration-Setup-Process.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/EPIC-Integration-Setup-Process.md).
+  - **Veradigm** — AWS Transfer Family SFTP server with a Lambda-backed custom identity provider, S3 + EventBridge triggering CSV processing. See [Veradigm-Integration-Multi-Tenant.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Veradigm-Integration-Multi-Tenant.md).
+  - **Via** — a single, shared (not per-tenant) account used both for on-demand ride booking and for automatically matching existing appointments to rides. See [Via-Integration-Architecture.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Via-Integration-Architecture.md).
+- **Secrets** — AWS Secrets Manager: one secret per hospital for Epic/Veradigm credentials, and a handful of shared secrets (Via, Google Maps) used across every tenant.
 
-1. Epic requires users to load a public key in its application manager portal.
-2. Veradigm requires a JWKS to access the public key and the appropriate URL submitted to its application portal.
-3. For the MOD-EHR middleware, a user needs to sign a JSON Web Token (JWT) with the user's private key.
+## Data Flow
 
-### Data Management & Storage
+**1. User access & API flow**
+A user logs in at their hospital's subdomain → Cognito issues a JWT carrying their `custom:hospital_id` → the frontend sends that token to API Gateway → the target Lambda reads the tenant from the token and scopes every DynamoDB read/write to it.
 
-The diagrams below show the data management and storage flows in non-AWS (Flask) and AWS based environments.
+**2. Epic polling flow**
+An EventBridge rule invokes the Epic data-populator Lambda every few minutes → it finds every hospital flagged as an Epic tenant → for each, it authenticates using that hospital's Epic credentials (from Secrets Manager) and pulls appointments for patients who are linked to Via → new/updated appointments are written to DynamoDB.
 
-![datapopulation](https://github.com/user-attachments/assets/d83521dd-e8f9-4bbe-8bfa-ca6fc42d9bf3)
-*Data management and storage flows in the AWS environment*
+**3. Veradigm ingestion flow**
+A Veradigm system uploads a CSV over SFTP into its hospital's designated S3 subfolder → the upload fires an S3 event through EventBridge → the data-populator Lambda resolves which hospital the subfolder belongs to, parses and validates the CSV, and batch-writes appointment and patient records tagged with that `hospital_id`.
 
-<!-- ### Data Storage -->
+**4. Ride-matching flow**
+On its own schedule, a Lambda re-scans open appointments and, for any patient linked to a Via rider, checks Via for a trip that lines up with the appointment's time and location — attaching it to the appointment if found, or leaving it open for staff to book manually from the Dashboard.
 
-<!-- ### User Interface -->
+## Documentation Index
 
-### User Interface
+| Doc | What's in it |
+|---|---|
+| [EHR-Multi-Tenant-Deployment-Steps.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/EHR-Multi-Tenant-Deployment-Steps.md) | Deploying the stack from scratch — environment setup, Lambda layers, CDK deploy, dashboard build, custom domain. |
+| [EHR-Database-Architecture.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/EHR-Database-Architecture.md) | The five DynamoDB tables, their keys/GSIs, and how queries stay tenant-isolated. |
+| [API-Documentation.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/API-Documentation.md) | Every REST endpoint — auth model, request/response shapes, per-endpoint authorization rules. |
+| [EPIC-Integration-Setup-Process.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/EPIC-Integration-Setup-Process.md) | Registering a hospital with Epic: credentials, SSH/JWKS setup, the incoming API list. |
+| [Veradigm-Integration-Multi-Tenant.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Veradigm-Integration-Multi-Tenant.md) | Onboarding a Veradigm provider, the required CSV format, and the SFTP-to-DynamoDB data flow. |
+| [Via-Integration-Architecture.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Via-Integration-Architecture.md) | How rides get booked on-demand vs. automatically matched to appointments. |
+| [Admin-and-Tenant-Users-Guide.md](https://github.com/HIRTA-HC/MOD-EHR/blob/main/documentation/Admin-and-Tenant-Users-Guide.md) | Using the admin portal (tenants, users) and the tenant dashboard (day-to-day ride coordination). |
 
-<img width="692" alt="EHR login screen" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/4c2624c0-19a3-4662-acfb-c5c9c01b7a18">
-
-*Login screen for EHR webpage. Login credentials will be available for HIRTA operations staff and healthcare staff*
-
-<img width="391" alt="EHR Add appointment screen" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/bd2769ed-8cc2-47fe-b8f2-5028f9d586b0">
-
-*Form to input healthcare appointment information (mimicking EHR system appointment data)*
-
-<img width="905" alt="EHR dashboard displaying ride not requested" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/6114cd4c-51a7-4127-a8eb-b87f16f69de1">
-
-*Appointment information appears on webpage indicating that there is no associated ride for the appointment*
-
-<img width="906" alt="EHR dashboard displaying ride confirmed" src="https://github.com/HIRTA-HC/MOD-EHR/assets/171157016/8cefe3eb-3600-480e-bf92-36f582176961">
-
-*Ride information is matched to appointment booking information, indicating patient has transportation to their appointment*
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- USAGE EXAMPLES -->
-## System Architecture Components:
-
-| **Component**         | **Description**                                               |
-|-----------------------|---------------------------------------------------------------|
-| **Client Side**       | Static Web Application hosted in AWS S3 Bucket and served using AWS CloudFront (CDN) |
-| **Server Side**       | AWS Lambda with Python3.11 runtime and served using AWS API Gateway |
-| **Database**          | AWS DynamoDB                                                  |
-| **Authentication**    | AWS Cognito and AWS IDP                                       |
-| **Network**           | AWS VPC                                                       |
-| **Data Population**   | AWS EventBridge (used for matching rides and periodically updating ride status)
-| **SSL/TLS Certificates Management**   | AWS ACM  
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Tech Stack
-
-AWS Deployment:
-
-* Execution Environment: AWS Lambda running Python 3.12
-* Database: AWS DynamoDB
-* Storage: AWS S3 with AWS CloudFront CDN
-* Authentication and Management: AWS Cognito
-* Authentication and Authorization: AWS IDP
-* API Management: AWS API Gateway
-* Domain/DNS: AWS Route 53
-* Event Listener: AWS Eventbridge (used for matching rides and periodically updating ride status)
-* Isolated Virtual Networks: AWS VPC
-* SSL/TLS Certificates Management: AWS ACM
-
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- ROADMAP -->
-## Deployment
-
-This specific deployment of the EHR Middleware product utilizes ViaAPI for the MOD Platform TMS endpoints and a custom webpage to mimic the EHR endpoint. The following deployment steps have been generalized to be applicable for use with any TMS and/or EHR provider.
-
-### AWS CDK Installation and Deployment Guide
-
-#### Prerequisites
-
-- Ensure you have Node.js installed. You can download it from [Node.js](https://nodejs.org/).
-- Ensure you have AWS CLI installed and configured. You can download it from [AWS CLI](https://aws.amazon.com/cli/).
-
-1. Using the included AWS Cloud Development Kit (CDK) framework, please refer to [AWS CDK](https://aws.amazon.com/cdk/) for the latest instructions. These middleware products were built using the AWS CDK v2. The following resources are required to proceed with installation:
-* AWS Account
-* AWS CDK CLI and authentication setup on the machine to execute to AWS CDK commands.
-2. Refer to AWS documentation for the latest information on how to setup your computer to interact with your AWS account.
-3. To build the AWS environment, navigate to your code directory and execute:
-##### Step 1: Install AWS CDK
-```sh
-npm install -g aws-cdk
-```
-##### Step 2: Change the directory to `mod_ehr` 
-```sh
-cd mod_ehr
-```
-##### Step 3: Run `deploy.sh` 
-```sh
-sh deploy.sh
-```
-##### Step 4: Run `cdk deploy` 
-```sh
-cdk deploy
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-```
-
-
-
-
-<!-- LICENSE -->
-<!-- ## License
-
-Distributed under the MIT License. See `LICENSE.txt` for more information.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
- --> 
+**New here?** Read this page first, then the deployment guide if you're standing up an environment, or the Admin and Tenant Users Guide if you're just using one.
 
 
 <!-- CONTACT -->
